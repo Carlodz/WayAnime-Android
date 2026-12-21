@@ -25,7 +25,7 @@ const I = {
 const view = $('#view');
 const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem('way:' + k)) ?? d; } catch { return d; } },
-  set: (k, v) => { try { localStorage.setItem('way:' + k, JSON.stringify(v)); } catch {} if ((k === 'fav' || k === 'hist') && window.syncDirty) window.syncDirty(); }
+  set: (k, v) => { try { localStorage.setItem('way:' + k, JSON.stringify(v)); } catch {} }
 };
 const norm = (u) => (u || '').trim().replace(/\/manifest\.json$/i, '').replace(/\/$/, '');
 let catalogAddon = norm(store.get('catalogAddon', DEFAULT_ADDON));
@@ -1205,7 +1205,6 @@ async function arLoadCatalog(search) {
   const chips = (arr, cur, attr) => arr.map(([v, n]) => `<button class="chip${v === cur ? ' on' : ''}" data-${attr}="${esc(v)}">${esc(n)}</button>`).join('');
   view.innerHTML = `<div class="sec"><div class="fbar">
       <div class="chips" id="fsec">${chips(AR_SECS, AF.genre ? '' : AF.sec, 'sec')}</div>
-      <div class="chips" id="ftype">${chips(AR_TYPES, AF.type, 'type')}</div>
       <div class="dd" id="fgenre"><button type="button" class="ddb"><span class="ddt">كل التصنيفات</span><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="ddl" hidden><button type="button" data-v="">كل التصنيفات</button>${AR_GENRES.map(([n, v]) => `<button type="button" data-v="${esc(v)}">${esc(n)}</button>`).join('')}</div></div>
       <span class="mute" id="acount"></span></div>
     <div class="grid" id="agrid"></div>
@@ -1226,16 +1225,12 @@ async function arLoadCatalog(search) {
   })();
   const syncChips = () => {
     view.querySelectorAll('#fsec .chip').forEach(c => c.classList.toggle('on', !AF.genre && c.dataset.sec === AF.sec));
-    view.querySelectorAll('#ftype .chip').forEach(c => c.classList.toggle('on', c.dataset.type === AF.type));
-    $('#ftype').style.display = ['DUBBED', 'SCHEDULE', 'EPS'].includes(AF.sec) && !AF.genre ? 'none' : '';
   };
   view.querySelectorAll('#fsec .chip').forEach(c => c.onclick = () => { AF.sec = c.dataset.sec; AF.genre = ''; $('#fgenre').value = ''; syncChips(); arMore(true); });
-  view.querySelectorAll('#ftype .chip').forEach(c => c.onclick = () => { AF.type = c.dataset.type; syncChips(); arMore(true); });
   $('#fgenre').onchange = (e) => { AF.genre = e.target.value; syncChips(); arMore(true); };
   $('#amore').onclick = () => arMore();
   syncChips();
   await arMore(true);
-  buildHomeHero();
 }
 
 async function arDetails(id) {
@@ -1505,46 +1500,6 @@ async function fillDescFromMal(m) {
     }
   } catch { if (el.isConnected) el.textContent = 'لا يوجد وصف.'; }
 }
-let heroTimer = null;
-function buildHomeHero() {
-  clearInterval(heroTimer);
-  const items = AF.list.filter(m => m.poster).slice(0, 6);
-  if (!items.length || !view.querySelector('.sec')) return;
-  const DUR = 8000;
-  const box = document.createElement('div');
-  box.className = 'hhero';
-  const VID = 'assets/itachi.mp4';
-  box.innerHTML = `<video class="hvid" src="${VID}" autoplay muted loop playsinline></video>` + items.map((m, i) => {
-    const gen = arOk(m.genres) ? String(m.genres).split(',').slice(0, 3).join(' · ') : '';
-    return `<div class="hslide" data-i="${i}"><div class="hbg" style="background-image:url('${esc(m.poster)}')"></div>
-      <div class="hbody">${heroTitle(m)}<p class="sub">${esc([m.nameEn && m.nameEn !== m.name ? m.nameEn : '', gen].filter(Boolean).join(' · '))}</p>
-      <div class="hmeta2"></div><p class="hdesc">${esc(arOk(m.synopsis) ? m.synopsis : '')}</p>
-      <button class="hbtn" data-id="${esc(m.id)}">${I.play} شاهد الآن</button></div>
-      <img class="hpost" src="${esc(m.poster)}" alt=""></div>`;
-  }).join('') + `<div class="hdots" dir="rtl">${items.map((_, i) => `<button data-i="${i}" style="--d:${DUR}ms"><i></i></button>`).join('')}</div>`;
-  view.insertBefore(box, view.firstChild);
-  const slides = [...box.querySelectorAll('.hslide')], dots = [...box.querySelectorAll('.hdots button')];
-  const loaded = new Set();
-  let cur = -1, paused = false;
-  const show = (i) => {
-    cur = (i + items.length) % items.length;
-    slides.forEach((s, k) => s.classList.toggle('on', k === cur));
-    dots.forEach((d, k) => { d.classList.remove('on'); if (k === cur) { void d.offsetWidth; d.classList.add('on'); } });
-    if (!loaded.has(cur)) { loaded.add(cur); const s = slides[cur]; heroDesc(items[cur], s.querySelector('.hdesc'), s.querySelector('.hmeta2')); }
-  };
-  box.querySelectorAll('.hbtn').forEach(b => b.onclick = () => openMeta('ar', b.dataset.id));
-  dots.forEach(d => d.onclick = () => show(+d.dataset.i));
-  box.onmouseenter = () => (paused = true); box.onmouseleave = () => (paused = false);
-  show(0);
-  let t0 = Date.now();
-  heroTimer = setInterval(() => {
-    if (!document.body.contains(box)) return clearInterval(heroTimer);
-    if (paused) { t0 += 250; return; }
-    if (Date.now() - t0 >= DUR) { t0 = Date.now(); show(cur + 1); }
-  }, 250);
-}
-
-
 /* ===== لوحة البحث (مثل command palette) ===== */
 const SRCH = svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>');
 let smTok = 0;
@@ -1733,107 +1688,6 @@ $('#wBack').onclick = navBack;
 document.addEventListener('keydown', (e) => { if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); navBack(); } });
 document.addEventListener('mouseup', (e) => { if (e.button === 3) { e.preventDefault(); navBack(); } });
 
-/* ===== مزامنة المفضلة وسجل المشاهدة مع حساب الموقع (كيتحفظو فـ Render) ===== */
-const SY = { base: store.get('syncBase', 0), dirty: store.get('syncDirty', false), timer: null, busy: false, on: false };
-const syMerge = (a, b, max) => { const seen = new Set(), out = []; for (const x of [...(a || []), ...(b || [])]) { if (x && x.id && !seen.has(x.id)) { seen.add(x.id); out.push(x); } } return out.slice(0, max); };
-window.syncDirty = () => { if (!SY.on) return; SY.dirty = true; store.set('syncDirty', true); clearTimeout(SY.timer); SY.timer = setTimeout(syncPush, 2500); };
-async function syncPush() {
-  if (SY.busy) { SY.timer = setTimeout(syncPush, 2000); return; }
-  SY.busy = true;
-  try {
-    for (let k = 0; k < 3; k++) {
-      const r = await window.api.sync.put({ fav: store.get('fav', []), hist: store.get('hist', []), base: SY.base });
-      if (!r) return;
-      if (r.conflict) {                       // جهاز آخر حفظ قبلنا: ندمجو ونعاودو
-        store.set('fav', syMerge(store.get('fav', []), r.fav, 300)); store.set('hist', syMerge(store.get('hist', []), r.hist, 40));
-        SY.base = r.t; continue;
-      }
-      SY.base = r.t; SY.dirty = false; store.set('syncBase', SY.base); store.set('syncDirty', false); return;
-    }
-  } catch {} finally { SY.busy = false; }
-}
-async function syncPull() {
-  try {
-    const r = await window.api.sync.get(); if (!r) return;
-    if (r.t && r.t !== SY.base) {
-      if (SY.dirty || !SY.base) {            // تغييرات محلية (أو أول مزامنة): ندمجو
-        store.set('fav', syMerge(store.get('fav', []), r.fav, 300)); store.set('hist', syMerge(store.get('hist', []), r.hist, 40));
-        SY.dirty = true;
-      } else { store.set('fav', r.fav || []); store.set('hist', (r.hist || []).slice(0, 40)); }
-      SY.base = r.t; store.set('syncBase', SY.base);
-    } else if (!r.t && (store.get('fav', []).length || store.get('hist', []).length)) SY.dirty = true;
-    SY.on = true;
-    if (SY.dirty) await syncPush();
-  } catch { SY.on = true; }
-}
-setInterval(() => { if (SY.on && !SY.dirty && !SY.busy) syncPull(); }, 5 * 60 * 1000);
-
-/* ===== تسجيل الدخول بحساب موقع البطاقات (WAYANIME) ===== */
-function avatarLetter(name) {
-  const n = String(name || '?').trim(); const h = [...n].reduce((a, c) => (a * 31 + c.codePointAt(0)) % 360, 7);
-  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-  const g = x.createLinearGradient(0, 0, 128, 128); g.addColorStop(0, `hsl(${h},75%,58%)`); g.addColorStop(1, `hsl(${(h + 60) % 360},70%,40%)`);
-  x.fillStyle = g; x.fillRect(0, 0, 128, 128); x.fillStyle = '#fff'; x.font = '700 64px Cairo, Tajawal, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillText([...n][0].toUpperCase(), 64, 72); return c.toDataURL('image/png');
-}
-function showAcct(u) {
-  const a = $('#acct'); if (!a) return;
-  a.hidden = false;
-  let cur = u;
-  const bust = (p) => /^https?:/i.test(p) ? p + (p.includes('?') ? '&' : '?') + '_wa=' + Math.floor(Date.now() / 60000) : p;
-  const draw = () => {
-    const fb = avatarLetter(cur.username);
-    if (cur.banner) { a.classList.add('hasban'); a.style.backgroundImage = 'url("' + String(bust(cur.banner)).replace(/"/g, '%22') + '")'; }
-    else { a.classList.remove('hasban'); a.style.backgroundImage = ''; }
-    a.innerHTML = `<img id="acPic" src="${esc(cur.pic ? bust(cur.pic) : fb)}" alt="" referrerpolicy="no-referrer"><span>${esc(cur.username)}</span><span class="pt">${esc(cur.pts)}</span><button id="acOut" title="تسجيل الخروج">خروج</button>`;
-    const p = $('#acPic'); p.onerror = () => { if (cur.pic && p.src !== cur.pic && !p.dataset.r) { p.dataset.r = 1; p.src = cur.pic; return; } p.onerror = null; p.src = fb; };
-    $('#acOut').onclick = async () => { await window.api.acct.logout(); ['fav', 'hist', 'syncBase', 'syncDirty'].forEach(k => localStorage.removeItem('way:' + k)); location.reload(); };
-  };
-  draw();
-  // تحديث الصورة والنقاط من الموقع تلقائيا
-  const refresh = async () => {
-    try {
-      const r = await window.api.acct.me();
-      if (r && r.user && (r.user.pic !== cur.pic || r.user.banner !== cur.banner || r.user.pts !== cur.pts || r.user.username !== cur.username)) { cur = r.user; draw(); }
-    } catch {}
-  };
-  setInterval(refresh, 60 * 1000);
-  window.addEventListener('focus', refresh);
-}
-function askLogin() {
-  return new Promise(async (resolve) => {
-    const site = await window.api.acct.site().catch(() => '');
-    const g = document.createElement('div'); g.id = 'gate';
-    g.innerHTML = `<div class="gwall" aria-hidden="true"></div><form><img src="assets/icon.png" alt=""><h1>تسجيل الدخول</h1><p class="d">دخل بنفس حساب موقع البطاقات</p><input name="u" placeholder="اسم المستخدم" autocomplete="username" required><input name="p" type="password" placeholder="كلمة السر" autocomplete="current-password" required><p class="er" id="gerr"></p><button class="go" type="submit">دخول</button><a id="gnew">ماعندكش حساب؟ سجل فـ الموقع</a></form>`;
-    document.body.appendChild(g);
-    { // حائط البطاقات المتحرك (نفس تاع الموقع)
-      const all = ["aot-0.jpg", "aot-1.jpg", "aot-2.jpg", "aot-3.jpg", "aot-4.jpg", "aot-5.jpg", "aot-6.jpg", "bb-0.jpg", "bb-1.jpg", "bb-2.jpg", "bb-3.jpg", "bb-4.jpg", "bb-5.jpg", "bc-0.jpg", "bc-1.jpg", "bc-2.jpg", "bc-3.jpg", "bc-4.jpg", "bc-5.jpg", "bc-6.jpg", "bc-7.jpg", "cute-0.jpg", "cute-1.jpg", "cute-10.jpg", "cute-11.jpg", "cute-12.jpg", "cute-13.jpg", "cute-14.jpg", "cute-2.jpg", "cute-3.jpg", "cute-4.jpg", "cute-5.jpg", "cute-6.jpg", "cute-7.jpg", "cute-8.jpg", "cute-9.jpg", "dbz-0.jpg", "dbz-1.jpg", "dbz-2.jpg", "dbz-3.jpg", "dbz-4.jpg", "dbz-5.jpg", "dbz-6.jpg", "dbz-7.jpg", "ds-0.jpg", "ds-1.jpg", "ds-2.jpg", "ds-3.jpg", "ds-4.jpg", "ds-5.jpg", "ds-6.jpg", "ds-7.jpg", "hxh-0.jpg", "hxh-1.jpg", "hxh-2.jpg", "hxh-3.jpg", "hxh-4.jpg", "hxh-5.jpg", "hxh-6.jpg", "hxh-7.jpg", "jjk-0.jpg", "jjk-1.jpg", "jjk-2.jpg", "jjk-3.jpg", "jjk-4.jpg", "jjk-5.jpg", "jjk-6.jpg", "leg-0.jpg", "leg-1.jpg", "leg-2.jpg", "leg-3.jpg", "leg-4.jpg", "leg-5.jpg", "leg-6.jpg", "leg-7.jpg", "leg-8.jpg", "leg-9.jpg", "mha-0.jpg", "mha-1.jpg", "mha-2.jpg", "mha-3.jpg", "mha-4.jpg", "mha-5.jpg", "mha-6.jpg", "mha-7.jpg", "naruto-0.jpg", "naruto-1.jpg", "naruto-2.jpg", "naruto-3.jpg", "naruto-4.jpg", "naruto-5.jpg", "naruto-6.jpg", "naruto-7.jpg", "op-0.jpg", "op-1.jpg", "op-2.jpg", "op-3.jpg", "op-4.jpg", "op-5.jpg", "op-6.jpg", "op-7.jpg"], w = g.querySelector('.gwall');
-      for (let r = 0; r < 7; r++) {
-        const l = []; for (let i = 0; i < 12; i++) l.push(all[(r * 17 + i * 7) % all.length]);
-        const row = document.createElement('div'); row.className = 'gro';
-        row.innerHTML = l.concat(l).map(u => '<img src="assets/cards/' + u + '" alt="">').join('');
-        w.appendChild(row);
-      }
-    }
-    g.querySelector('#gnew').onclick = () => window.api.openExternal(site);
-    const f = g.querySelector('form'), er = g.querySelector('#gerr'), btn = g.querySelector('.go');
-    f.u.focus();
-    f.onsubmit = async (e) => {
-      e.preventDefault(); er.textContent = ''; btn.disabled = true; btn.textContent = 'جارٍ الدخول…';
-      try {
-        const r = await window.api.acct.login({ username: f.u.value, password: f.p.value });
-        g.remove(); resolve(r.user);
-      } catch (x) { er.textContent = errMsg(x); btn.disabled = false; btn.textContent = 'دخول'; }
-    };
-  });
-}
-async function gate() {
-  let r = { user: null };
-  try { r = await window.api.acct.me(); } catch {}
-  if (r.user) { showAcct(r.user); return true; }
-  const u = await askLogin(); showAcct(u); return true;
-}
-
 // ===== تحديث أوتوماتيكي: شريط التقدم + نافذة «أعد التشغيل» =====
 function showUpdState(s) {
   if (!s) return;
@@ -1854,5 +1708,5 @@ function showUpdState(s) {
 }
 if (window.api && window.api.update) { window.api.update.onState(showUpdState); window.api.update.state().then(showUpdState).catch(() => {}); }
 if (!window.api) say('preload.js ما اشتغلش (window.api غير موجود). تأكد أن preload.js في نفس مجلد main.js.');
-else gate().then(async () => { await syncPull(); init(); });
+else init();
 

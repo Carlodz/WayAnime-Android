@@ -15,8 +15,6 @@ contextBridge.exposeInMainWorld('api', {
   transcode: (url) => ipcRenderer.invoke('transcode:start', url),
   media: { probe: (u) => ipcRenderer.invoke('media:probe', u), start: (o) => ipcRenderer.invoke('media:start', o), stop: () => ipcRenderer.invoke('media:stop'), subs: (o) => ipcRenderer.invoke('media:subs', o), open: () => ipcRenderer.invoke('media:open'), serve: (p) => ipcRenderer.invoke('media:serve', p), subFile: (p) => ipcRenderer.invoke('media:subfile', p) },
   pathOf: (f) => { try { return webUtils.getPathForFile(f); } catch { return f && f.path || ''; } },
-  acct: { me: () => ipcRenderer.invoke('acct:me'), login: (o) => ipcRenderer.invoke('acct:login', o), logout: () => ipcRenderer.invoke('acct:logout'), site: () => ipcRenderer.invoke('acct:site') },
-  sync: { get: () => ipcRenderer.invoke('sync:get'), put: (b) => ipcRenderer.invoke('sync:put', b) },
   win: { min: () => ipcRenderer.invoke('win:min'), max: () => ipcRenderer.invoke('win:max'), close: () => ipcRenderer.invoke('win:close') },
   ar: {
     list: (o) => ipcRenderer.invoke('ar:list', o),

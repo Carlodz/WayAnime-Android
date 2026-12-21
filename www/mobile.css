@@ -8,7 +8,6 @@ header{gap:8px!important;padding:0 10px!important;height:56px!important}
 .links button{padding:8px 9px!important;font-size:13px!important;white-space:nowrap}
 .sb{width:104px!important;padding:0 10px!important}
 .sb input{font-size:13px}
-#acct{max-width:96px;overflow:hidden}
 
 /* الهيرو (الكلاس الحقيقي: hhero) */
 .hhero,.hero{height:min(440px,62vh)!important}
@@ -39,10 +38,7 @@ header{gap:8px!important;padding:0 10px!important;height:56px!important}
 #pl .pbox:fullscreen{width:100%!important}
 #pl .pcen{width:64px;height:64px}
 #pl .pbot{padding:28px 12px 10px;gap:8px}
-.smenu{left:8px!important;max-width:calc(100vw - 16px)}
-
-/* ===== القائمة الجانبية (تخرج من لوغو WayAnime) ===== */
-.links,#acct,.sp{display:none!important}
+.smenu{left:8px!important;max-width:calc(100vw - 16px)}.links,.sp{display:none!important}
 .brand{cursor:pointer}
 .sb{flex:1 1 auto!important;width:auto!important;min-width:0}
 #drOv{position:fixed;inset:0;background:#000a;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;z-index:9000}

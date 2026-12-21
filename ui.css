@@ -26,8 +26,6 @@ header{background:#0b0a10d9;-webkit-backdrop-filter:blur(18px) saturate(1.4);bac
 .links button.on::after{display:none}
 .sb{width:clamp(200px,22vw,320px);height:40px;border-radius:999px;padding:0 var(--s4);background:#ffffff12;border-color:#ffffff1c}
 .sb:hover,.sb:focus-within{background:#ffffff1c}
-#acct{height:40px;padding:0 var(--s4) 0 var(--s1);padding-inline:var(--s1) var(--s4);gap:var(--s2)}
-#acct img{width:32px;height:32px}
 .wc{gap:var(--s1);margin-inline-start:var(--s2)}
 .wc button{width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center}
 .wc svg.i{width:16px;height:16px}
@@ -129,8 +127,5 @@ input:focus{box-shadow:0 0 0 3px #7c6cf033}
 /* ===== البحث والدخول ===== */
 .smbox{width:min(720px,92vw)}
 .smrow{padding:var(--s2) var(--s3);gap:var(--s4)}
-#gate form{padding:var(--s7) var(--s6);gap:var(--s4);border-radius:var(--r-l)}
-#gate .go,#gate input{height:48px;padding-block:0}
-#gate button.go{background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 10px 28px #7c6cf055}
 .toast{bottom:var(--s6);padding:var(--s3) var(--s5)}
 .cm:has(>span:empty){display:none}

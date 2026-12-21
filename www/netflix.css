@@ -55,8 +55,7 @@ header .brand .logo{display:block!important;width:40px;height:40px;object-fit:co
   #nfNav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:0;border-radius:0;padding:6px 0;color:#8c8c8c;font-size:10.5px;font-weight:600}
   #nfNav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   #nfNav button.on{color:#fff}
-  #nfNav button.on svg{fill:#fff}
-  body:has(#pl) #nfNav,body:has(#gate) #nfNav,body.dr-open #nfNav{display:none}
+  #nfNav button.on svg{fill:#fff}body:has(#pl) #nfNav,body.dr-open #nfNav{display:none}
   .toast{bottom:78px}
 }
 

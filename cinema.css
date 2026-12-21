@@ -13,8 +13,6 @@ header,.wrap.hh header.solid{background:#141414f2;box-shadow:none}
 .links button.on{background:none;color:#fff;font-weight:800}
 .sb{border-radius:4px;background:#000000a6;border:1px solid #ffffff59}
 .sb:hover,.sb:focus-within{background:#000;border-color:#fff}
-#acct{border-radius:4px;background:none;border:0}
-#acct img{border-radius:4px}
 
 /* البيلبورد */
 .hhero{height:clamp(560px,88vh,820px)}
@@ -34,8 +32,7 @@ header,.wrap.hh header.solid{background:#141414f2;box-shadow:none}
 /* الفلاتر */
 .chip,select{border-radius:4px;background:#ffffff14;border:1px solid #ffffff2e;color:#e5e5e5}
 .chip:hover,select:hover{border-color:#fff}
-.chip.on{background:#fff;color:#000;box-shadow:none}
-.primary,#gate button.go{background:var(--a1);box-shadow:none;border-radius:4px}
+.chip.on{background:#fff;color:#000;box-shadow:none}.primary{background:var(--a1);box-shadow:none;border-radius:4px}
 .primary:hover{background:#f6121d;filter:none}
 
 /* البطاقات: الاسم والتقييم ظاهرين دائما، والتكبير عند التمرير */
@@ -58,34 +55,11 @@ header,.wrap.hh header.solid{background:#141414f2;box-shadow:none}
 .dp{border-radius:4px}
 .ch,.smrow{border-radius:4px}
 .toast{background:var(--a1);border-radius:4px}
-#gate form{border-radius:4px;background:#000000cc}
 
-/* صفحة الدخول */
-#gate{background:#000}
-#gate .gwall{opacity:.55;filter:saturate(.9)}
-#gate::before{background:linear-gradient(#000000e6 0,#00000066 28%,#00000066 62%,#000000f2 100%),radial-gradient(ellipse at center,transparent 30%,#000000b3 100%)}
-#gate::after{content:"WAYANIME";position:absolute;z-index:2;top:var(--s6);inset-inline-start:var(--gut);color:var(--a1);font-size:clamp(24px,3vw,38px);font-weight:900;letter-spacing:2px}
-#gate form{width:min(450px,92vw);padding:56px 64px 48px;gap:var(--s4);background:#000000b8;border:0;border-radius:4px;box-shadow:none}
-#gate form img{display:none}
-#gate h1{text-align:start;font-size:32px;font-weight:800;margin-bottom:var(--s3)}
-#gate p.d{text-align:start;font-size:14px;margin-top:calc(var(--s3) * -1)}
-#gate input{height:50px;background:#333;border:0;border-bottom:2px solid transparent;border-radius:4px;padding:0 var(--s4);font-size:15px}
-#gate input::placeholder{color:#8c8c8c}
-#gate input:focus{background:#454545;border-bottom-color:var(--a1);box-shadow:none}
-#gate button.go{height:48px;margin-top:var(--s3);background:var(--a1);border-radius:4px;font-size:16px;font-weight:800;box-shadow:none;transition:background .2s}
-#gate button.go:hover:not(:disabled){background:#f6121d}
-#gate a{text-align:start;color:#b3b3b3;font-size:14px}
-#gate a:hover{color:#fff;text-decoration:underline}
-#gate .er{text-align:start;min-height:20px;padding:0}
-@media(max-width:560px){#gate form{padding:40px 24px}}
-body:has(#gate) header{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
-body:has(#gate) header .brand,body:has(#gate) header .links,body:has(#gate) header .sb,body:has(#gate) header #acct{visibility:hidden}
-#gate .er:empty{min-height:0;height:0}
 
 /* لوغو WayAnime: نفس icon.png ديالك، بلا كلمة */
 .brand span{display:none}
 .brand .logo{width:48px;height:48px;filter:drop-shadow(0 4px 14px #b583ff55)}
-#gate::after{content:"";width:clamp(72px,6vw,104px);height:clamp(72px,6vw,104px);background:url(assets/icon.png) center/contain no-repeat;font-size:0;letter-spacing:0;filter:drop-shadow(0 6px 20px #b583ff55)}
 
 /* لوغو Tokyo Ghoul فيه حروف غامقة: توهج أبيض خفيف باش يبان على الخلفية الغامقة */
 .hlogo img[src*="tokyo-ghoul"]{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px #ffffff80)}
@@ -114,8 +88,6 @@ body:has(#gate) header .brand,body:has(#gate) header .links,body:has(#gate) head
 .ub{display:flex;align-items:center;height:40px;gap:0;background:#000000a6;border:1px solid #ffffff59;border-radius:4px;overflow:hidden;-webkit-app-region:no-drag;transition:border-color .15s,background .15s}
 .ub:hover,.ub:focus-within{background:#000;border-color:#fff}
 .ub .sb{height:100%;border:0!important;border-radius:0!important;background:none!important}
-.ub #acct{height:100%;border:0;border-radius:0;background:none;padding-inline:var(--s2) var(--s3);border-inline-end:1px solid #ffffff33}
-.ub #acct[hidden]{display:none}
 
 /* قائمة التصنيفات */
 .dd{position:relative;display:inline-block}
@@ -130,13 +102,6 @@ body:has(#gate) header .brand,body:has(#gate) header .links,body:has(#gate) head
 .ddl button{height:34px;padding:0 10px;border:0;border-radius:4px;background:none;color:#d8d6ea;font-size:13px;font-weight:600;text-align:start;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ddl button:hover{background:#ffffff1f;color:#fff}
 .ddl button.on{background:#fff;color:#000}
-
-/* ===== بطاقة الحساب: مستطيل فيه البانر + الصورة + الاسم ===== */
-.ub #acct.hasban,#acct.hasban{position:relative;width:230px;min-width:230px;height:100%;border-radius:6px;overflow:hidden;background-size:cover;background-position:center;background-repeat:no-repeat;isolation:isolate;padding-inline:var(--s2) var(--s3)}
-#acct.hasban::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#000000b3 0%,#00000066 55%,#00000099 100%)}
-#acct.hasban img{border-radius:6px;width:30px;height:30px;box-shadow:0 0 0 1.5px #ffffffb0}
-#acct.hasban span{text-shadow:0 1px 3px #000}
-#acct.hasban .pt{margin-inline-start:auto}
 
 /* ===== زر تصفّح + القايمة ===== */
 #mbtn{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:4px;background:#000000a6;border:1px solid #ffffff59;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;-webkit-app-region:no-drag;transition:border-color .15s,background .15s}
